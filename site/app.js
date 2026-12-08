@@ -5,7 +5,9 @@ const FACETS = [["", "All"], ["d", "Documentaries"], ["p", "Performances"], ["t"
 const FACET_NAME = { d: "Documentary", p: "Performance", t: "Tutorial", l: "Lecture", h: "History" };
 
 let DB, videos = [], view = [], shown = 0;
-const state = { cat: "", sub: "", topic: "", q: "", f: "", d: "", sort: "curated", cur: false };
+const state = { cat: "", sub: "", topic: "", q: "", f: "", d: "", sort: "curated", cur: false, v: "" };
+// The MovementRAG chat, set in index.html (<meta name="chat-url">). Empty hides the "Ask" button.
+const CHAT_URL = document.querySelector('meta[name="chat-url"]')?.content.trim() || "";
 
 // ---------- theme ----------
 const root = document.documentElement;
@@ -34,12 +36,14 @@ function readHash() {
   state.cat = p.get("c") || ""; state.sub = p.get("s") || ""; state.topic = p.get("t") || "";
   state.q = p.get("q") || ""; state.f = p.get("f") || ""; state.d = p.get("d") || "";
   state.sort = p.get("sort") || "curated"; state.cur = p.get("cur") === "1";
+  state.v = p.get("v") || "";   // an open video: #v=<YouTube id>, so a single video can be shared or linked
 }
 function writeHash() {
   const p = new URLSearchParams();
   for (const [k, key] of [["cat", "c"], ["sub", "s"], ["topic", "t"], ["q", "q"], ["f", "f"], ["d", "d"]]) if (state[k]) p.set(key, state[k]);
   if (state.sort !== "curated") p.set("sort", state.sort);
   if (state.cur) p.set("cur", "1");
+  if (state.v) p.set("v", state.v);
   const h = p.toString();
   history.replaceState(null, "", h ? "#" + h : location.pathname + location.search);
 }
@@ -55,6 +59,7 @@ fetch("data.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => {
     return { i, id, title, channel, dur, ci, cat, sub, topic, facets, cur, hay: norm(`${title} ${channel} ${topic} ${sub} ${cat}`) };
   });
   buildSide(); readHash(); syncControls(); render();
+  if (state.v) openVideo(state.v);
 });
 
 // ---------- sidebar ----------
@@ -71,9 +76,10 @@ function buildSide() {
       h += `<button data-cat="${esc(cat)}" data-sub="${esc(sub)}"><span>${esc(sub)}</span><span class="n">${n}</span></button>`;
     h += `</div></div>`;
   }
-  h += `<div class="about">A hand-seeded library of ${videos.length.toLocaleString()} videos on movement, music, arts, culture and the body. All videos are embedded from YouTube and belong to their creators.</div>`;
+  h += `<div class="about">A hand-seeded library of ${videos.length.toLocaleString()} videos on movement, music, arts, culture and the body. All videos are embedded from YouTube and belong to their creators. <a data-about>About &amp; removal requests</a></div>`;
   $("#side").innerHTML = h;
   $("#side").onclick = (e) => {
+    if (e.target.closest("[data-about]")) { openAbout(); return; }
     const b = e.target.closest("button"); if (!b) return;
     document.body.classList.remove("menu");
     set({ cat: b.dataset.cat || "", sub: b.dataset.sub || "", topic: "" });
@@ -93,9 +99,12 @@ $("#curOnly").onchange = (e) => set({ cur: e.target.checked });
 let qt;
 $("#q").oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => set({ q: e.target.value.trim() }), 120); };
 addEventListener("keydown", (e) => {
-  if (e.key === "/" && document.activeElement !== $("#q") && !$("#player").open) { e.preventDefault(); $("#q").focus(); }
+  if (e.key === "/" && document.activeElement !== $("#q") && !$("#player").open && !$("#about").open) { e.preventDefault(); $("#q").focus(); }
 });
-addEventListener("hashchange", () => { closeVideo(); readHash(); syncControls(); render(); });
+addEventListener("hashchange", () => {
+  readHash(); syncControls(); render();
+  if (state.v) openVideo(state.v); else closeVideo();
+});
 
 function syncControls() {
   $("#q").value = state.q; $("#dur").value = state.d; $("#sort").value = state.sort; $("#curOnly").checked = state.cur;
@@ -172,7 +181,11 @@ function render() {
   $("#count").textContent = `${view.length.toLocaleString()} video${view.length === 1 ? "" : "s"}`;
   $("#empty").hidden = view.length > 0;
   $("#grid").innerHTML = ""; shown = 0; more();
-  document.title = (state.topic || state.sub || state.cat || "") ? `${state.topic || state.sub || state.cat} · CultureTube` : "CultureTube";
+  setTitle();
+}
+function setTitle(prefix) {
+  const t = prefix || state.topic || state.sub || state.cat;
+  document.title = t ? `${t} · CultureTube` : "CultureTube";
 }
 
 function card(v) {
@@ -196,7 +209,10 @@ const byId = () => Object.fromEntries(videos.map((v) => [v.id, v]));
 let ID;
 function openVideo(id) {
   ID ??= byId();
-  const v = ID[id]; if (!v) return;
+  const v = ID[id];
+  if (!v) { if (state.v) { state.v = ""; writeHash(); } return; }   // unknown or removed video
+  if (state.v !== id) { state.v = id; writeHash(); }
+  setTitle(v.title);
   $("#frame").src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
   $("#pTitle").textContent = v.title;
   $("#pSub").textContent = `${v.channel} · ${v.cat} / ${v.sub} / ${v.topic}${v.dur ? " · " + fmtDur(v.dur) : ""}`;
@@ -206,9 +222,29 @@ function openVideo(id) {
   if (!$("#player").open) $("#player").showModal();
   $("#player .player-inner").scrollTop = 0;
 }
-function closeVideo() { $("#frame").src = "about:blank"; if ($("#player").open) $("#player").close(); }
+function closeVideo() { if ($("#player").open) $("#player").close(); }
 document.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openVideo(c.dataset.id); });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList?.contains("card")) openVideo(e.target.dataset.id); });
 $("#pClose").onclick = closeVideo;
-$("#player").addEventListener("close", () => { $("#frame").src = "about:blank"; });
+$("#player").addEventListener("close", () => {
+  $("#frame").src = "about:blank";
+  if (state.v) { state.v = ""; writeHash(); }
+  setTitle();
+});
+$("#pShare").onclick = async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(location.href); b.textContent = "Copied ✓"; }
+  catch { prompt("Copy this link:", location.href); }
+  setTimeout(() => (b.textContent = "Copy link"), 1600);
+};
+
+// ---------- about + chat ----------
+function openAbout() { document.body.classList.remove("menu"); $("#about").showModal(); }
+$("#aboutBtn").onclick = openAbout;
+$("#aClose").onclick = () => $("#about").close();
+$("#about").addEventListener("click", (e) => { if (e.target === $("#about")) $("#about").close(); });
+if (CHAT_URL) {
+  $("#askBtn").href = CHAT_URL; $("#askBtn").hidden = false;
+  $("#aboutChatLink").href = CHAT_URL; $("#aboutChat").hidden = false;
+}
 $("#player").addEventListener("click", (e) => { if (e.target === $("#player")) closeVideo(); });

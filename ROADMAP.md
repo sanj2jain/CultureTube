@@ -52,9 +52,10 @@ Run locally: `python export_site_data.py && python3 -m http.server 8765 -d site`
 - [x] Filters: type chips (Documentaries / Performances / Tutorials / Lectures / History), length buckets, curated only.
 - [x] Sort: curated first, shuffle, longest, shortest, channel A–Z.
 - [x] Dark/light mode (follows system, toggle remembered), keyboard (Enter opens a card, Esc closes), phone layout with slide-out menu.
-- [ ] Deploy: push `site/` to GitHub Pages / Cloudflare Pages / Netlify (drag-and-drop the folder works on Netlify).
+- [x] Deploy: Netlify publishes `site/` from `main` → <https://culturetube.netlify.app/>.
+- [x] Video deep links (`#…&v=<id>` opens the player; **Copy link** in the player), About dialog, Open Graph tags, optional "Ask the library" button (`<meta name="chat-url">`).
 - [ ] Buy and point the domain `culturetube.org`.
-- [ ] SEO: pre-render a static page per subcategory/topic (the hash routes aren't indexed), add `sitemap.xml` and Open Graph tags.
+- [ ] SEO: pre-render a static page per subcategory/topic (the hash routes aren't indexed), add `sitemap.xml` and an `og:image`.
 
 ## Phase 3 — What makes it special
 
@@ -70,5 +71,5 @@ Run locally: `python export_site_data.py && python3 -m http.server 8765 -d site`
 
 - [ ] Put this folder in a git repo. CI (GitHub Actions) runs the build weekly, opens a PR with the diff, and deploys on merge.
 - [ ] Analytics without cookies (Plausible / GoatCounter).
-- [ ] An About page covering the curation philosophy, credits to channels, and a takedown contact.
+- [x] An About page covering the curation philosophy, credits to channels, and a takedown contact (GitHub issues).
 - [ ] Respect YouTube ToS: embed only, link back to creators, don't scrape at aggressive rates (keep `--workers` modest).

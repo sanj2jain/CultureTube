@@ -4,7 +4,7 @@ A fast, minimal video library for **movement, music, arts, culture and the body*
 
 CultureTube collects good YouTube videos (documentaries, performances, tutorials, lectures and histories) and sorts them into a clear, browsable catalog. Think of it as a hand-tended library instead of an endless recommendation feed: you can go from *Dance → Indian Classical → Kathak* and find documentaries, performances and lessons, all in one place.
 
-The website is plain HTML, CSS and JavaScript. It has no framework and no build step, so it runs anywhere you can host static files.
+**Live at <https://culturetube.netlify.app/>.** The website is plain HTML, CSS and JavaScript. It has no framework and no build step, so it runs anywhere you can host static files.
 
 ---
 
@@ -29,7 +29,9 @@ Each section is split into subcategories (for example *Street & Club*, *Ballet &
 - Filter by type (documentary, performance, tutorial, lecture, history), by length, or show curated picks only
 - Sort by curated-first, shuffle, longest, shortest or channel name
 - Watch in a pop-up player (privacy-friendly `youtube-nocookie` embed) with related videos underneath
-- Share any view: the current filters are saved in the page address
+- Share any view: the current filters are saved in the page address, and an open video adds `v=<id>` (for example `#c=Dance&v=jW_B4NRYd1A`), so a link can open one video directly. The player has a **Copy link** button.
+- An **About** dialog (ⓘ in the header) explains the curation and how creators can ask for removal
+- An optional **Ask the library** button that opens the MovementRAG chat. Set its address in `<meta name="chat-url">` in `site/index.html`; it stays hidden while that is empty.
 - Dark and light mode, keyboard shortcuts, and a layout that works on phones
 
 ---
@@ -130,9 +132,9 @@ CultureTube/
 These are the next things to do, roughly in order. The full checklist lives in [ROADMAP.md](ROADMAP.md).
 
 ### 1. Put the site online
-- [ ] Deploy the `site/` folder to a free static host: GitHub Pages, Cloudflare Pages or Netlify. On Netlify you can simply drag and drop the folder.
+- [x] Deploy the `site/` folder to Netlify: <https://culturetube.netlify.app/>. Netlify publishes `site/` on every push to `main` (`netlify.toml`).
 - [ ] Buy the domain `culturetube.org` and point it at the host.
-- [ ] Add an **About** page: the curation philosophy, credits to the channels, and a contact for takedown requests.
+- [x] Add an **About** page: the curation philosophy, credits to the channels, and takedown requests through GitHub issues.
 
 ### 2. Keep improving the catalog
 - [ ] Work through `data/to_review.json` and record decisions in `data/review.json`.
@@ -148,12 +150,14 @@ These are the next things to do, roughly in order. The full checklist lives in [
 
 ### 4. Help people find the site
 - [ ] Create a real page for each topic so search engines can index it. Today's views live after the `#` in the address, which search engines ignore.
-- [ ] Add a `sitemap.xml` and link-preview tags (Open Graph) so shared links look good.
+- [x] Add link-preview tags (Open Graph).
+- [ ] Add a `sitemap.xml` (only useful once the topic pages above exist) and an `og:image` preview picture.
 
 ### 5. Features that make it special
 - [ ] **Curated paths:** ordered watch-lists such as *Intro to Kathak (6 videos)* or *House dance: origins → steps → battles*.
 - [ ] **Cross-links between sections,** e.g. Kathak dance ↔ Hindustani tabla ↔ Mughal court culture ↔ hip anatomy.
-- [ ] **"Ask the library":** search inside video transcripts and answer questions with links to the exact moment in a video.
+- [x] **Ask button** linking to the MovementRAG chat, which answers from curated notes and recommends videos from here (needs `chat-url` set in `index.html`).
+- [ ] **"Ask the library" over transcripts:** search inside video transcripts and answer questions with links to the exact moment in a video.
 - [ ] **Automatic tagging** with an AI model to fix wrong categories and add style, region, era and level, with a person checking the uncertain ones.
 - [ ] A **"Suggest a video"** form for the community.
 - [ ] An RSS feed or weekly "new additions" page.

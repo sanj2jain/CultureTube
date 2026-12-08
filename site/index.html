@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CultureTube</title>
 <meta name="description" content="A curated library of videos on dance, music, arts, culture, anthropology and the moving body.">
+<!-- The MovementRAG chat (Hugging Face Space). Leave empty to hide the "Ask" button. -->
+<meta name="chat-url" content="">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CultureTube">
+<meta property="og:title" content="CultureTube: a curated video library on movement and culture">
+<meta property="og:description" content="Hand-curated documentaries, performances, tutorials and lectures on dance, music, arts, culture and the body.">
+<meta property="og:url" content="https://culturetube.netlify.app/">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23c2410c'/><path d='M12 9l12 7-12 7z' fill='white'/></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,6 +23,8 @@
   <div class="search">
     <input id="q" type="search" placeholder="Search videos, channels, styles…  ( / )" autocomplete="off" aria-label="Search">
   </div>
+  <a id="askBtn" class="ask" target="_blank" rel="noopener" hidden title="Ask questions about dance, with cited answers">Ask<span class="ask-long"> the library</span> ↗</a>
+  <button id="aboutBtn" class="icon-btn" aria-label="About CultureTube">ⓘ</button>
   <button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode">◐</button>
 </header>
 
@@ -61,11 +71,29 @@
         <p id="pSub"></p>
       </div>
       <div class="player-actions">
+        <button id="pShare" class="link-btn">Copy link</button>
         <a id="pYT" target="_blank" rel="noopener">Open on YouTube ↗</a>
         <button id="pClose" class="icon-btn" aria-label="Close">✕</button>
       </div>
     </div>
     <div id="pRelated" class="related"></div>
+  </div>
+</dialog>
+
+<dialog id="about" aria-label="About CultureTube">
+  <div class="about-inner">
+    <div class="about-head">
+      <h2>About CultureTube</h2>
+      <button id="aClose" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+    <p>CultureTube is a hand-tended library of videos on movement, music, arts, culture and the body: documentaries, performances, tutorials, lectures and histories, sorted from section to subcategory to topic. It is meant to be browsed like a library rather than scrolled like a feed.</p>
+    <h3>How videos are chosen</h3>
+    <p>Each topic starts from hand-picked playlists and targeted searches. Automatic filters remove kids' content, film songs, lyric videos, trailers, background music and off-topic results, and uncertain videos are checked by a person before they appear. Videos marked <b>CURATED</b> were picked by hand.</p>
+    <h3>Credits</h3>
+    <p>Every video is embedded from YouTube and belongs to its creator. CultureTube never re-hosts videos, uses the privacy-enhanced <code>youtube-nocookie</code> player, and links back to the original on every video.</p>
+    <p id="aboutChat" hidden>Have a question? <a id="aboutChatLink" target="_blank" rel="noopener">Ask the library ↗</a> answers from curated dance notes, cites its sources and recommends videos from here.</p>
+    <h3>Removal requests and suggestions</h3>
+    <p>If you made a video and want it removed, or want to suggest one, <a href="https://github.com/sanj2jain/CultureTube/issues" target="_blank" rel="noopener">open an issue on GitHub</a> with the video link. Removals are handled first.</p>
   </div>
 </dialog>
 
